@@ -476,7 +476,8 @@ class DiscordWebSocket:
                 'token': self.token,
                 'properties': {
                     'os': sys.platform,
-                    'browser': 'discord.py',
+                    # Discord shows the mobile status icon for this browser value.
+                    'browser': 'Discord iOS',
                     'device': 'discord.py',
                 },
                 'compress': True,
