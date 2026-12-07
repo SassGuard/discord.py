@@ -79,6 +79,7 @@ if TYPE_CHECKING:
         CheckboxGroupComponent as CheckboxGroupComponentPayload,
         CheckboxGroupOption as CheckboxGroupOptionPayload,
         CheckboxComponent as CheckboxComponentPayload,
+        ColorPickerComponent as ColorPickerComponentPayload,
     )
 
     from .emoji import Emoji
@@ -125,6 +126,7 @@ __all__ = (
     'RadioGroupComponent',
     'CheckboxGroupComponent',
     'CheckboxComponent',
+    'ColorPickerComponent',
     'RadioGroupOption',
     'CheckboxGroupOption',
 )
@@ -1768,6 +1770,60 @@ class CheckboxComponent(Component):
         return payload
 
 
+
+class ColorPickerComponent(Component):
+    """Represents a color picker component from the Discord Bot UI Kit.
+
+    This inherits from :class:`Component`.
+
+    .. note::
+
+        The user constructible and usable type for creating a color picker is
+        :class:`discord.ui.ColorPicker` not this one.
+
+    .. versionadded:: 2.7
+
+    Attributes
+    ------------
+    custom_id: Optional[:class:`str`]
+        The ID of the component that gets received during an interaction.
+    id: Optional[:class:`int`]
+        The ID of this component.
+    required: :class:`bool`
+        Whether a color must be picked before the modal can be submitted.
+    default: Optional[:class:`int`]
+        The RGB integer the picker starts on, if any.
+    """
+
+    __slots__: Tuple[str, ...] = ('custom_id', 'required', 'default', 'id')
+
+    __repr_info__: ClassVar[Tuple[str, ...]] = __slots__
+
+    def __init__(self, data: ColorPickerComponentPayload, /) -> None:
+        self.custom_id: str = data['custom_id']
+        self.id: Optional[int] = data.get('id')
+        self.required: bool = data.get('required', True)
+        self.default: Optional[int] = data.get('default')
+
+    @property
+    def type(self) -> Literal[ComponentType.color_picker]:
+        """:class:`ComponentType`: The type of component."""
+        return ComponentType.color_picker
+
+    def to_dict(self) -> ColorPickerComponentPayload:
+        payload: ColorPickerComponentPayload = {
+            'type': self.type.value,
+            'custom_id': self.custom_id,
+            'required': self.required,
+        }
+        if self.default is not None:
+            payload['default'] = self.default
+        if self.id is not None:
+            payload['id'] = self.id
+
+        return payload
+
+
 def _component_factory(data: ComponentPayload, state: Optional[ConnectionState] = None) -> Optional[Component]:
     if data['type'] == 1:
         return ActionRow(data)
@@ -1801,3 +1857,5 @@ def _component_factory(data: ComponentPayload, state: Optional[ConnectionState] 
         return CheckboxGroupComponent(data)
     elif data['type'] == 23:
         return CheckboxComponent(data)
+    elif data['type'] == 28:
+        return ColorPickerComponent(data)

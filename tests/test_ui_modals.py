@@ -100,3 +100,37 @@ async def test_modal_setters():
 
     modal.timeout = 120
     assert modal.timeout == 120
+
+
+@pytest.mark.asyncio
+async def test_color_picker_payload():
+    picker = discord.ui.ColorPicker(custom_id="role_color", default=discord.Colour(0x672137))
+    modal = discord.ui.Modal(title="Role")
+    modal.add_item(discord.ui.Label(text="Color", component=picker))
+
+    child = modal.to_dict()["components"][0]["component"]
+    assert child == {"type": 28, "custom_id": "role_color", "required": True, "default": 6758711}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("submitted, expected", [(16711680, 16711680), ("#00ff00", 0x00FF00), (None, None)])
+async def test_color_picker_submit(submitted, expected):
+    picker = discord.ui.ColorPicker(custom_id="role_color", required=False)
+    modal = discord.ui.Modal(title="Role")
+    modal.add_item(discord.ui.Label(text="Color", component=picker))
+
+    modal._refresh(
+        None,  # type: ignore
+        [{"type": 18, "id": 1, "component": {"type": 28, "id": 2, "custom_id": "role_color", "value": submitted}}],
+        {},
+    )
+    assert picker.value == expected
+    assert picker.colour == (discord.Colour(expected) if expected is not None else None)
+
+
+def test_color_picker_component_round_trip():
+    data = {"type": 28, "id": 3, "custom_id": "c", "required": False, "default": 255}
+    component = discord.components._component_factory(data)
+    assert isinstance(component, discord.ColorPickerComponent)
+    assert component.to_dict() == data
+    assert discord.ui.ColorPicker.from_component(component).default == 255

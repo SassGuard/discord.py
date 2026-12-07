@@ -240,6 +240,13 @@ class CheckboxComponent(ComponentBase):
     default: NotRequired[bool]
 
 
+class ColorPickerComponent(ComponentBase):
+    type: Literal[28]
+    custom_id: str
+    required: NotRequired[bool]
+    default: NotRequired[int]
+
+
 ActionRowChildComponent = Union[ButtonComponent, SelectMenu, TextInput]
 ContainerChildComponent = Union[
     ActionRow,
@@ -258,6 +265,7 @@ LabelChildComponent = Union[
     RadioGroupComponent,
     CheckboxGroupComponent,
     CheckboxComponent,
+    ColorPickerComponent,
 ]
 Component = Union[
     ActionRowChildComponent,

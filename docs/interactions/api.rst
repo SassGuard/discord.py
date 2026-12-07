@@ -220,6 +220,15 @@ CheckboxComponent
     :members:
     :inherited-members:
 
+ColorPickerComponent
+~~~~~~~~~~~~~~~~~~~~~
+
+.. attributetable:: ColorPickerComponent
+
+.. autoclass:: ColorPickerComponent()
+    :members:
+    :inherited-members:
+
 CheckboxGroupComponent
 ~~~~~~~~~~~~~~~~~~~~~~
 
@@ -558,6 +567,12 @@ Enumerations
     .. attribute:: checkbox
 
         Represents a checkbox component.
+
+        .. versionadded:: 2.7
+
+    .. attribute:: color_picker
+
+        Represents a color picker component.
 
         .. versionadded:: 2.7
 
@@ -965,6 +980,17 @@ Checkbox
 .. attributetable:: discord.ui.Checkbox
 
 .. autoclass:: discord.ui.Checkbox
+    :members:
+    :inherited-members:
+    :exclude-members: callback, interaction_check
+
+
+ColorPicker
+~~~~~~~~~~~~
+
+.. attributetable:: discord.ui.ColorPicker
+
+.. autoclass:: discord.ui.ColorPicker
     :members:
     :inherited-members:
     :exclude-members: callback, interaction_check
