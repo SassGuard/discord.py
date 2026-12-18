@@ -105,7 +105,7 @@ class Section(Item[V]):
     @property
     def _total_count(self) -> int:
         # Count the accessory, ourselves, and all children
-        return 2 + len(self._children)
+        return 1 + len(self._children) + self.accessory._total_count
 
     @property
     def accessory(self) -> Item[V]:
@@ -127,6 +127,8 @@ class Section(Item[V]):
     def _swap_item(self, base: Item, new: DynamicItem, custom_id: str) -> None:
         if self.accessory.is_dispatchable() and getattr(self.accessory, 'custom_id', None) == custom_id:
             self.accessory = new  # type: ignore
+        elif self.accessory._has_children():
+            self.accessory._swap_item(base, new, custom_id)
 
     def walk_children(self) -> Generator[Item[V], None, None]:
         """An iterator that recursively walks through all the children of this section
@@ -140,10 +142,12 @@ class Section(Item[V]):
 
         yield from self.children
         yield self.accessory
+        if self.accessory._has_children():
+            yield from self.accessory.walk_children()  # type: ignore
 
     def _update_view(self, view) -> None:
         self._view = view
-        self.accessory._view = view
+        self.accessory._update_view(view)
         for child in self._children:
             child._view = view
 

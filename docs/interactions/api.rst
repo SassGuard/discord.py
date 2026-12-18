@@ -220,6 +220,45 @@ CheckboxComponent
     :members:
     :inherited-members:
 
+OverflowMenuComponent
+~~~~~~~~~~~~~~~~~~~~~
+
+.. attributetable:: OverflowMenuComponent
+
+.. autoclass:: OverflowMenuComponent()
+    :members:
+    :inherited-members:
+
+OverflowMenuComponentGroup
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: OverflowMenuComponentGroup()
+    :members:
+
+MenuActionItemComponent
+~~~~~~~~~~~~~~~~~~~~~~~
+
+.. attributetable:: MenuActionItemComponent
+
+.. autoclass:: MenuActionItemComponent()
+    :members:
+    :inherited-members:
+
+CollapsibleComponent
+~~~~~~~~~~~~~~~~~~~~
+
+.. attributetable:: CollapsibleComponent
+
+.. autoclass:: CollapsibleComponent()
+    :members:
+    :inherited-members:
+
+CollapsibleComponentItem
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: CollapsibleComponentItem()
+    :members:
+
 ColorPickerComponent
 ~~~~~~~~~~~~~~~~~~~~~
 
@@ -570,6 +609,24 @@ Enumerations
 
         .. versionadded:: 2.7
 
+    .. attribute:: collapsible
+
+        Represents a collapsible component.
+
+        .. versionadded:: 2.7
+
+    .. attribute:: overflow_menu
+
+        Represents an overflow menu component.
+
+        .. versionadded:: 2.7
+
+    .. attribute:: menu_action_item
+
+        Represents an item inside an overflow menu.
+
+        .. versionadded:: 2.7
+
     .. attribute:: color_picker
 
         Represents a color picker component.
@@ -722,6 +779,50 @@ Enumerations
     .. attribute:: large
 
         A large separator.
+
+.. class:: ThumbnailSize
+
+    How large a thumbnail displays. Responsive sizes shrink when the message has less room.
+
+    .. versionadded:: 2.7
+
+    .. attribute:: large_responsive
+
+        Large, shrinking on narrow layouts. Discord's default.
+    .. attribute:: large
+
+        Always large.
+    .. attribute:: medium_responsive
+
+        Medium, shrinking on narrow layouts.
+    .. attribute:: medium
+
+        Always medium.
+    .. attribute:: small
+
+        Always small.
+
+.. class:: MenuActionItemStyle
+
+    The style of a menu action item in an overflow menu.
+
+    .. versionadded:: 2.7
+
+    .. attribute:: default
+
+        A standard action.
+    .. attribute:: danger
+
+        An action with irreversible consequences.
+    .. attribute:: red
+
+        An alias for :attr:`danger`.
+    .. attribute:: link
+
+        Opens a URL instead of sending an interaction.
+    .. attribute:: url
+
+        An alias for :attr:`link`.
 
 .. _discord_ui_kit:
 
@@ -983,6 +1084,53 @@ Checkbox
     :members:
     :inherited-members:
     :exclude-members: callback, interaction_check
+
+
+OverflowMenu
+~~~~~~~~~~~~
+
+.. attributetable:: discord.ui.OverflowMenu
+
+.. autoclass:: discord.ui.OverflowMenu
+    :members:
+    :inherited-members:
+    :exclude-members: callback, interaction_check
+
+
+OverflowMenuGroup
+~~~~~~~~~~~~~~~~~
+
+.. autoclass:: discord.ui.OverflowMenuGroup
+    :members:
+
+
+MenuActionItem
+~~~~~~~~~~~~~~
+
+.. attributetable:: discord.ui.MenuActionItem
+
+.. autoclass:: discord.ui.MenuActionItem
+    :members:
+    :inherited-members:
+    :exclude-members: interaction_check
+
+
+Collapsible
+~~~~~~~~~~~
+
+.. attributetable:: discord.ui.Collapsible
+
+.. autoclass:: discord.ui.Collapsible
+    :members:
+    :inherited-members:
+    :exclude-members: callback, interaction_check
+
+
+CollapsibleItem
+~~~~~~~~~~~~~~~
+
+.. autoclass:: discord.ui.CollapsibleItem
+    :members:
 
 
 ColorPicker

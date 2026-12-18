@@ -30,11 +30,13 @@ from typing_extensions import NotRequired
 from .emoji import PartialEmoji
 from .channel import ChannelType
 
-ComponentType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23]
+ComponentType = Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21, 22, 23, 24, 25, 26, 28]
 ButtonStyle = Literal[1, 2, 3, 4, 5, 6]
 TextStyle = Literal[1, 2]
 DefaultValueType = Literal['user', 'role', 'channel']
 SeparatorSpacing = Literal[1, 2]
+ThumbnailSize = Literal[0, 1, 2, 3, 4]
+MenuActionItemStyle = Literal[1, 2, 3]
 MediaItemLoadingState = Literal[0, 1, 2, 3]
 
 
@@ -163,6 +165,7 @@ class ThumbnailComponent(ComponentBase):
     media: UnfurledMediaItem
     description: NotRequired[Optional[str]]
     spoiler: NotRequired[bool]
+    size: NotRequired[ThumbnailSize]
 
 
 class MediaGalleryItem(TypedDict):
@@ -247,7 +250,48 @@ class ColorPickerComponent(ComponentBase):
     default: NotRequired[int]
 
 
-ActionRowChildComponent = Union[ButtonComponent, SelectMenu, TextInput]
+class MenuActionItemComponent(ComponentBase):
+    type: Literal[26]
+    label: str
+    custom_id: NotRequired[str]
+    style: NotRequired[MenuActionItemStyle]
+    description: NotRequired[str]
+    url: NotRequired[str]
+    emoji: NotRequired[PartialEmoji]
+    disabled: NotRequired[bool]
+
+
+class OverflowMenuGroup(TypedDict):
+    label: NotRequired[str]
+    components: List[MenuActionItemComponent]
+
+
+class OverflowMenuComponent(ComponentBase):
+    type: Literal[25]
+    groups: List[OverflowMenuGroup]
+
+
+class CollapsibleItem(TypedDict):
+    label: str
+    description: NotRequired[str]
+    expanded: NotRequired[bool]
+    components: List[CollapsibleItemChildComponent]
+
+
+class CollapsibleComponent(ComponentBase):
+    type: Literal[24]
+    items: List[CollapsibleItem]
+
+
+ActionRowChildComponent = Union[ButtonComponent, SelectMenu, TextInput, OverflowMenuComponent]
+CollapsibleItemChildComponent = Union[
+    ActionRow,
+    SectionComponent,
+    TextComponent,
+    MediaGalleryComponent,
+    FileComponent,
+    SeparatorComponent,
+]
 ContainerChildComponent = Union[
     ActionRow,
     TextComponent,
@@ -257,6 +301,7 @@ ContainerChildComponent = Union[
     SectionComponent,
     SeparatorComponent,
     ThumbnailComponent,
+    CollapsibleComponent,
 ]
 LabelChildComponent = Union[
     TextInput,
@@ -269,6 +314,7 @@ LabelChildComponent = Union[
 ]
 Component = Union[
     ActionRowChildComponent,
+    MenuActionItemComponent,
     LabelComponent,
     LabelChildComponent,
     ContainerChildComponent,

@@ -84,6 +84,8 @@ __all__ = (
     'OnboardingPromptType',
     'OnboardingMode',
     'SeparatorSpacing',
+    'ThumbnailSize',
+    'MenuActionItemStyle',
     'MediaItemLoadingState',
     'CollectibleType',
     'NameplatePalette',
@@ -702,6 +704,9 @@ class ComponentType(Enum):
     radio_group = 21
     checkbox_group = 22
     checkbox = 23
+    collapsible = 24
+    overflow_menu = 25
+    menu_action_item = 26
     color_picker = 28
 
     def __int__(self) -> int:
@@ -984,6 +989,27 @@ class OnboardingMode(Enum):
 class SeparatorSpacing(Enum):
     small = 1
     large = 2
+
+
+class ThumbnailSize(Enum):
+    large_responsive = 0
+    large = 1
+    medium_responsive = 2
+    medium = 3
+    small = 4
+
+
+class MenuActionItemStyle(Enum):
+    default = 1
+    danger = 2
+    link = 3
+
+    # Aliases
+    red = 2
+    url = 3
+
+    def __int__(self) -> int:
+        return self.value
 
 
 class MediaItemLoadingState(Enum):

@@ -45,6 +45,8 @@ from .enums import (
     SelectDefaultValueType,
     SeparatorSpacing,
     MediaItemLoadingState,
+    ThumbnailSize,
+    MenuActionItemStyle,
 )
 from .flags import AttachmentFlags, ContentScanFlags
 from .colour import Colour
@@ -80,13 +82,18 @@ if TYPE_CHECKING:
         CheckboxGroupOption as CheckboxGroupOptionPayload,
         CheckboxComponent as CheckboxComponentPayload,
         ColorPickerComponent as ColorPickerComponentPayload,
+        MenuActionItemComponent as MenuActionItemComponentPayload,
+        OverflowMenuComponent as OverflowMenuComponentPayload,
+        OverflowMenuGroup as OverflowMenuGroupPayload,
+        CollapsibleComponent as CollapsibleComponentPayload,
+        CollapsibleItem as CollapsibleItemPayload,
     )
 
     from .emoji import Emoji
     from .abc import Snowflake
     from .state import ConnectionState
 
-    ActionRowChildComponentType = Union['Button', 'SelectMenu', 'TextInput']
+    ActionRowChildComponentType = Union['Button', 'SelectMenu', 'TextInput', 'OverflowMenuComponent']
     SectionComponentType = Union['TextDisplay']
     MessageComponentType = Union[
         ActionRowChildComponentType,
@@ -127,6 +134,11 @@ __all__ = (
     'CheckboxGroupComponent',
     'CheckboxComponent',
     'ColorPickerComponent',
+    'MenuActionItemComponent',
+    'OverflowMenuComponent',
+    'OverflowMenuComponentGroup',
+    'CollapsibleComponent',
+    'CollapsibleComponentItem',
     'RadioGroupOption',
     'CheckboxGroupOption',
 )
@@ -886,6 +898,11 @@ class ThumbnailComponent(Component):
         The description shown within this thumbnail.
     spoiler: :class:`bool`
         Whether this thumbnail is flagged as a spoiler.
+    size: Optional[:class:`ThumbnailSize`]
+        How large the thumbnail displays, or ``None`` if Discord's default
+        (:attr:`ThumbnailSize.large_responsive`) is used.
+
+        .. versionadded:: 2.7
     id: Optional[:class:`int`]
         The ID of this component.
     """
@@ -894,6 +911,7 @@ class ThumbnailComponent(Component):
         'media',
         'spoiler',
         'description',
+        'size',
         'id',
     )
 
@@ -907,6 +925,8 @@ class ThumbnailComponent(Component):
         self.media: UnfurledMediaItem = UnfurledMediaItem._from_data(data['media'], state)
         self.description: Optional[str] = data.get('description')
         self.spoiler: bool = data.get('spoiler', False)
+        size = data.get('size')
+        self.size: Optional[ThumbnailSize] = try_enum(ThumbnailSize, size) if size is not None else None
         self.id: Optional[int] = data.get('id')
 
     @property
@@ -920,6 +940,9 @@ class ThumbnailComponent(Component):
             'spoiler': self.spoiler,
             'type': self.type.value,
         }
+
+        if self.size is not None:
+            payload['size'] = self.size.value
 
         if self.id is not None:
             payload['id'] = self.id
@@ -1824,6 +1847,257 @@ class ColorPickerComponent(Component):
         return payload
 
 
+class MenuActionItemComponent(Component):
+    """Represents a menu action item inside an overflow menu from the Discord Bot UI Kit.
+
+    This inherits from :class:`Component`.
+
+    .. note::
+
+        The user constructible and usable type for creating a menu action item is
+        :class:`discord.ui.MenuActionItem` not this one.
+
+    .. versionadded:: 2.7
+
+    Attributes
+    ------------
+    label: :class:`str`
+        The text shown on the item.
+    style: :class:`MenuActionItemStyle`
+        The style of the item.
+    custom_id: Optional[:class:`str`]
+        The ID that gets received during an interaction. Link items don't have one.
+    url: Optional[:class:`str`]
+        The URL a link item opens.
+    description: Optional[:class:`str`]
+        The text shown below the label, if any.
+    emoji: Optional[:class:`PartialEmoji`]
+        The emoji of the item, if any.
+    disabled: :class:`bool`
+        Whether the item is disabled.
+    id: Optional[:class:`int`]
+        The ID of this component.
+    """
+
+    __slots__: Tuple[str, ...] = (
+        'label',
+        'style',
+        'custom_id',
+        'url',
+        'description',
+        'emoji',
+        'disabled',
+        'id',
+    )
+
+    __repr_info__: ClassVar[Tuple[str, ...]] = __slots__
+
+    def __init__(self, data: MenuActionItemComponentPayload, /) -> None:
+        self.id: Optional[int] = data.get('id')
+        self.label: str = data['label']
+        self.style: MenuActionItemStyle = try_enum(MenuActionItemStyle, data.get('style', 1))
+        self.custom_id: Optional[str] = data.get('custom_id')
+        self.url: Optional[str] = data.get('url')
+        self.description: Optional[str] = data.get('description')
+        self.disabled: bool = data.get('disabled', False)
+        self.emoji: Optional[PartialEmoji] = None
+        emoji = data.get('emoji')
+        if emoji is not None:
+            self.emoji = PartialEmoji.from_dict(emoji)
+
+    @property
+    def type(self) -> Literal[ComponentType.menu_action_item]:
+        """:class:`ComponentType`: The type of component."""
+        return ComponentType.menu_action_item
+
+    def to_dict(self) -> MenuActionItemComponentPayload:
+        payload: MenuActionItemComponentPayload = {
+            'type': self.type.value,
+            'label': self.label,
+            'style': self.style.value,
+            'disabled': self.disabled,
+        }
+        if self.custom_id:
+            payload['custom_id'] = self.custom_id
+        if self.url:
+            payload['url'] = self.url
+        if self.description:
+            payload['description'] = self.description
+        if self.emoji:
+            payload['emoji'] = self.emoji.to_dict()  # type: ignore
+        if self.id is not None:
+            payload['id'] = self.id
+        return payload
+
+
+class OverflowMenuComponentGroup:
+    """Represents a group of items inside an :class:`OverflowMenuComponent`.
+
+    .. versionadded:: 2.7
+
+    Attributes
+    ------------
+    label: Optional[:class:`str`]
+        The header shown above the group, if any.
+    children: List[:class:`MenuActionItemComponent`]
+        The items in this group.
+    """
+
+    __slots__ = ('label', 'children')
+
+    def __init__(self, data: OverflowMenuGroupPayload, /) -> None:
+        self.label: Optional[str] = data.get('label')
+        self.children: List[MenuActionItemComponent] = [MenuActionItemComponent(c) for c in data.get('components', [])]
+
+    def __repr__(self) -> str:
+        return f'<OverflowMenuComponentGroup label={self.label!r} children={len(self.children)}>'
+
+    def to_dict(self) -> OverflowMenuGroupPayload:
+        payload: OverflowMenuGroupPayload = {'components': [c.to_dict() for c in self.children]}
+        if self.label:
+            payload['label'] = self.label
+        return payload
+
+
+class OverflowMenuComponent(Component):
+    """Represents an overflow menu from the Discord Bot UI Kit.
+
+    This inherits from :class:`Component`.
+
+    .. note::
+
+        The user constructible and usable type for creating an overflow menu is
+        :class:`discord.ui.OverflowMenu` not this one.
+
+    .. versionadded:: 2.7
+
+    Attributes
+    ------------
+    groups: List[:class:`OverflowMenuComponentGroup`]
+        The groups of items in this menu.
+    id: Optional[:class:`int`]
+        The ID of this component.
+    """
+
+    __slots__: Tuple[str, ...] = ('groups', 'id')
+
+    __repr_info__: ClassVar[Tuple[str, ...]] = __slots__
+
+    def __init__(self, data: OverflowMenuComponentPayload, /) -> None:
+        self.id: Optional[int] = data.get('id')
+        self.groups: List[OverflowMenuComponentGroup] = [OverflowMenuComponentGroup(g) for g in data.get('groups', [])]
+
+    @property
+    def children(self) -> List[MenuActionItemComponent]:
+        """List[:class:`MenuActionItemComponent`]: Every item in the menu, across all groups."""
+        return [item for group in self.groups for item in group.children]
+
+    @property
+    def type(self) -> Literal[ComponentType.overflow_menu]:
+        """:class:`ComponentType`: The type of component."""
+        return ComponentType.overflow_menu
+
+    def to_dict(self) -> OverflowMenuComponentPayload:
+        payload: OverflowMenuComponentPayload = {
+            'type': self.type.value,
+            'groups': [g.to_dict() for g in self.groups],
+        }
+        if self.id is not None:
+            payload['id'] = self.id
+        return payload
+
+
+class CollapsibleComponentItem:
+    """Represents one expandable item inside a :class:`CollapsibleComponent`.
+
+    .. versionadded:: 2.7
+
+    Attributes
+    ------------
+    label: :class:`str`
+        The text shown for the item.
+    description: Optional[:class:`str`]
+        The text shown below the label, if any.
+    expanded: :class:`bool`
+        Whether the item starts expanded.
+    children: List[:class:`Component`]
+        The components shown when the item is expanded.
+    """
+
+    __slots__ = ('label', 'description', 'expanded', 'children')
+
+    def __init__(self, data: CollapsibleItemPayload, state: Optional[ConnectionState]) -> None:
+        self.label: str = data['label']
+        self.description: Optional[str] = data.get('description')
+        self.expanded: bool = data.get('expanded', False)
+        self.children: List[Component] = []
+        for child in data.get('components', []):
+            component = _component_factory(child, state)
+            if component is not None:
+                self.children.append(component)
+
+    def __repr__(self) -> str:
+        return f'<CollapsibleComponentItem label={self.label!r} children={len(self.children)}>'
+
+    def to_dict(self) -> CollapsibleItemPayload:
+        payload: CollapsibleItemPayload = {
+            'label': self.label,
+            'expanded': self.expanded,
+            'components': [c.to_dict() for c in self.children],  # type: ignore
+        }
+        if self.description:
+            payload['description'] = self.description
+        return payload
+
+
+class CollapsibleComponent(Component):
+    """Represents a collapsible from the Discord Bot UI Kit.
+
+    This inherits from :class:`Component`.
+
+    .. note::
+
+        The user constructible and usable type for creating a collapsible is
+        :class:`discord.ui.Collapsible` not this one.
+
+    .. versionadded:: 2.7
+
+    Attributes
+    ------------
+    items: List[:class:`CollapsibleComponentItem`]
+        The expandable items.
+    id: Optional[:class:`int`]
+        The ID of this component.
+    """
+
+    __slots__: Tuple[str, ...] = ('items', 'id')
+
+    __repr_info__: ClassVar[Tuple[str, ...]] = __slots__
+
+    def __init__(self, data: CollapsibleComponentPayload, state: Optional[ConnectionState]) -> None:
+        self.id: Optional[int] = data.get('id')
+        self.items: List[CollapsibleComponentItem] = [CollapsibleComponentItem(i, state) for i in data.get('items', [])]
+
+    @property
+    def children(self) -> List[Component]:
+        """List[:class:`Component`]: Every component inside the collapsible, across all items."""
+        return [child for item in self.items for child in item.children]
+
+    @property
+    def type(self) -> Literal[ComponentType.collapsible]:
+        """:class:`ComponentType`: The type of component."""
+        return ComponentType.collapsible
+
+    def to_dict(self) -> CollapsibleComponentPayload:
+        payload: CollapsibleComponentPayload = {
+            'type': self.type.value,
+            'items': [i.to_dict() for i in self.items],
+        }
+        if self.id is not None:
+            payload['id'] = self.id
+        return payload
+
+
 def _component_factory(data: ComponentPayload, state: Optional[ConnectionState] = None) -> Optional[Component]:
     if data['type'] == 1:
         return ActionRow(data)
@@ -1857,5 +2131,11 @@ def _component_factory(data: ComponentPayload, state: Optional[ConnectionState] 
         return CheckboxGroupComponent(data)
     elif data['type'] == 23:
         return CheckboxComponent(data)
+    elif data['type'] == 24:
+        return CollapsibleComponent(data, state)
+    elif data['type'] == 25:
+        return OverflowMenuComponent(data)
+    elif data['type'] == 26:
+        return MenuActionItemComponent(data)
     elif data['type'] == 28:
         return ColorPickerComponent(data)

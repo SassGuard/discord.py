@@ -91,6 +91,9 @@ class Item(Generic[V]):
     - :class:`discord.ui.CheckboxGroup`
     - :class:`discord.ui.Checkbox`
     - :class:`discord.ui.ColorPicker`
+    - :class:`discord.ui.OverflowMenu`
+    - :class:`discord.ui.MenuActionItem`
+    - :class:`discord.ui.Collapsible`
 
     .. versionadded:: 2.0
     """
